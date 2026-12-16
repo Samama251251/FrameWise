@@ -1,0 +1,40 @@
+{
+  "tutorial": [
+    "Let’s implement binary search in Python.",
+    "We start with a sorted list of numbers.",
+    "Set the left and right boundaries.",
+    "Keep searching while the bounds are valid.",
+    "Find the middle index using integer division.",
+    "Compare the middle value with our target.",
+    "If they match, return the index.",
+    "If the value is smaller, move left forward.",
+    "Otherwise, move the right boundary back.",
+    "Return minus one if the search fails.",
+    "Let’s search for the number twenty three.",
+    "The middle value is twelve.",
+    "We can discard the entire left half.",
+    "The new middle value is twenty three.",
+    "We found our target at index five.",
+    "Each step cuts the search space in half."
+  ],
+  "route": [
+    "Which path gets us from A to E fastest?",
+    "The direct route costs nine minutes.",
+    "Let’s try a stop at B instead.",
+    "From B, it takes two minutes to reach C.",
+    "That puts us at C in just five minutes.",
+    "One last hop brings us to E.",
+    "Seven minutes beats the direct route by two.",
+    "That’s how a longer path can be faster."
+  ],
+  "sort": [
+    "Let’s sort these five numbers by insertion.",
+    "Two belongs before eight, so shift eight right.",
+    "Five slides between two and eight.",
+    "Now the first three numbers are sorted.",
+    "One needs to move all the way left.",
+    "That takes three shifts in a row.",
+    "Finally, slide six just ahead of eight.",
+    "The list is sorted in ascending order."
+  ]
+}

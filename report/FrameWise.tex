@@ -1,0 +1,221 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=26mm,bottom=25mm,headheight=15pt,headsep=11mm,footskip=13mm]{geometry}
+\usepackage{graphicx,eso-pic,xcolor,amsmath,booktabs,microtype,fancyhdr}
+\usepackage[hidelinks,pdfauthor={Muhammad Samama Usman and Bilal Rana},pdftitle={FrameWise: Content-Aware Dynamic Subtitle Placement for Videos},pdfsubject={Design and Analysis of Algorithms}]{hyperref}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\scshape Design and Analysis of Algorithms}
+\fancyhead[R]{\small\scshape Semester Project Report}
+\fancyfoot[L]{\small FrameWise}
+\fancyfoot[R]{\small \thepage\enspace /\enspace\pageref*{last}}
+\renewcommand{\footrulewidth}{0.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\renewcommand{\baselinestretch}{1.08}
+\renewcommand{\arraystretch}{1.18}
+\raggedbottom
+\newcommand{\subhead}[1]{\par\vspace{5pt}{\large\bfseries #1\par}\nopagebreak}
+\newcommand{\tabletitle}[2]{\par\vspace{5pt}{\small\textbf{Table #1.} #2\par}\nopagebreak}
+\definecolor{nustblue}{RGB}{27,78,130}
+\begin{document}
+\pagenumbering{roman}
+\thispagestyle{empty}
+\AddToShipoutPictureBG*{%
+  \AtPageLowerLeft{%
+    \setlength{\unitlength}{1mm}%
+    \color{nustblue}\linethickness{1.1pt}%
+    \put(12,12){\framebox(186,273){}}%
+    \color{nustblue!65}\linethickness{0.35pt}%
+    \put(14,14){\framebox(182,269){}}%
+  }%
+}
+\begingroup
+\centering
+\setlength{\parskip}{0pt}
+\vspace*{5mm}
+\includegraphics[width=34mm]{nust.png}\par
+\vspace{8mm}
+{\large School of Electrical Engineering and Computer Science\par}
+\vspace{15mm}
+{\Large\bfseries Design and Analysis of Algorithms\par}
+\vspace{2mm}
+{\large Semester Project Report\par}
+\vspace{12mm}
+{\Huge\bfseries FrameWise\par}
+\vspace{5mm}
+{\Large Content-Aware Dynamic\\[3pt] Subtitle Placement for Videos\par}
+\vspace{20mm}
+\begin{minipage}{0.91\linewidth}
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.85}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr}
+\toprule
+\multicolumn{2}{l}{\textbf{Team members}} & \textbf{CMS ID}\\
+\midrule
+\multicolumn{2}{l}{Muhammad Samama Usman} & 454520\\
+\multicolumn{2}{l}{Bilal Rana} & 454035\\
+\midrule
+\multicolumn{2}{l}{\textbf{Submission date}} & 16 December 2026 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}\par
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\begin{center}
+{\Huge\bfseries FrameWise\par}
+\vspace{3pt}
+{\Large Content-Aware Dynamic Subtitle Placement for Videos\par}
+
+\smallskip
+{\small Live application: \url{https://framewise-studio.vercel.app}}
+\end{center}
+\subhead{Abstract}
+FrameWise is a browser application that adjusts subtitle positions as the visual content of a video changes. It estimates how much detail a caption would cover at six locations, then uses dynamic programming to balance visibility against caption movement. The same algorithm can process different video genres without genre-specific rules. We compared it with fixed and greedy placement on three educational videos. In Binary Search, it reduced six moves to one relative to greedy placement, with a 0.11 percentage point increase in mean overlap. Both methods tied on the other two videos.
+
+\section{Problem statement}
+A subtitle at the bottom of the screen can obscure a speaker's name during an interview, a score in a sports replay, or a terminal result in a programming tutorial. Moving all captions to the top creates a similar problem when a headline or graphic appears there. The clearest location can change within a single scene.
+
+\begin{center}
+\includegraphics[width=\linewidth]{placement.png}\\[3pt]
+\parbox{\linewidth}{\small\textbf{Figure 1.} FrameWise's comparison view at 00:05 in the Shortest Path lesson. Both panels show the same video frame and subtitle.}
+\end{center}
+
+In Figure~1, the fixed caption on the left hides the route label and the words ``Total Time''. On the right, FrameWise moves the same caption above the graph, allowing the viewer to read the route and its nine-minute travel time together.
+
+Moving a caption every time a clearer position appears can also interrupt reading. The central question is \emph{when does the gain in visibility justify moving the caption?}
+
+\subhead{1.1\quad Objectives and scope}
+FrameWise accepts a browser-compatible video and a matching SRT or WebVTT file. It assigns one position to each timed subtitle, or \emph{cue}, and exports a positioned WebVTT track. Cues must be sequential and non-overlapping. The application uses the recorded sequence to plan ahead, so its current scope excludes live broadcasts.
+
+\newpage
+\section{System design and implementation}
+FrameWise uses TypeScript, the browser's video player and the HTML Canvas API. Video analysis, placement and export run locally. Separating frame analysis from placement allows the user to change the stability setting without decoding the video again.
+
+\subhead{2.1\quad Estimating visual detail}
+For each cue, the application samples between one and five frames at evenly spaced points within the interval. Each frame is resized to $640\times360$ pixels and divided into a $64\times36$ grid. Within each tile, the detector counts pixels whose intensity differs sharply from their neighbors. It flags a tile when more than twelve pixels pass the contrast threshold.
+
+FrameWise combines the marked tiles from all sampled frames into one mask. For example, a speaker's name may appear midway through a cue. If a sample captures the lettering, the mask marks that region for the full cue. This avoids moving the caption mid-sentence, although the region may stay marked after the name disappears.
+
+\subhead{2.2\quad Candidate positions and overlap}
+The application estimates the caption width and height from the text, font size and video aspect ratio. It evaluates three horizontal alignments along each of two rows. Figure~2 shows the positions for a single cue. Only one position is used at a time.
+
+\begin{center}
+\setlength{\unitlength}{1mm}
+\begin{picture}(142,42)
+\put(1,1){\framebox(140,40){}}
+\put(6,29){\framebox(36,8){\small Top left}}
+\put(53,29){\framebox(36,8){\small Top center}}
+\put(100,29){\framebox(36,8){\small Top right}}
+\put(6,5){\framebox(36,8){\small Bottom left}}
+\put(53,5){\framebox(36,8){\small Bottom center}}
+\put(100,5){\framebox(36,8){\small Bottom right}}
+\put(1,17){\makebox(140,8){\small\itshape Video frame}}
+\end{picture}\\[3pt]
+{\small\textbf{Figure 2.} Six candidate positions evaluated for every subtitle.}
+\end{center}
+
+Let $B_{ij}$ denote the caption box for cue $i$ at position $j$, and let $A_i$ be the area marked by the detector. The overlap score is
+\[
+ C(i,j)=100\,\frac{\operatorname{area}(B_{ij}\cap A_i)}{\operatorname{area}(B_{ij})}.
+\]
+A score of 20 means that one fifth of the caption box covers marked detail. The denominator is the area of the caption box, so the score cannot be interpreted as the percentage of all screen content hidden.
+
+\subhead{2.3\quad Preview and export}
+The comparison view displays fixed and selected placements on the same frame. The user can inspect the detection mask, navigate by cue and review the path in Algorithm Lab. A WebVTT export records the timing, text, horizontal position, line position and width of each cue. The original video remains unchanged.
+
+\newpage
+\section{Algorithm design}
+\subhead{3.1\quad Baselines and objective function}
+Fixed placement keeps every subtitle at the bottom center. Greedy placement selects the lowest overlap for each cue independently. A small reduction in overlap can therefore trigger a move even when the next cue immediately reverses it.
+
+For a sequence of $N$ positions $p_1,\ldots,p_N$, FrameWise minimizes the total cost
+\[
+ J(p_1,\ldots,p_N)=\sum_{i=1}^{N} C(i,p_i)
+ +\sum_{i=2}^{N}M(p_{i-1},p_i).
+\]
+The stability setting $s$ ranges from 0 to 100. Staying in place costs zero. Moving within a row costs $0.12s$, while changing rows costs $0.20s$. These weights express a design preference for avoiding large vertical jumps. Each cue contributes once regardless of duration.
+
+\subhead{3.2\quad Dynamic programming recurrence}
+Let $D(i,j)$ be the minimum cost of placing the first $i$ cues with cue $i$ at position $j$. For $K$ candidate positions, the base case and transition are
+\begin{align*}
+ D(1,j)&=C(1,j),\\
+ D(i,j)&=C(i,j)+\min_{1\leq q\leq K}\bigl[D(i-1,q)+M(q,j)\bigr].
+\end{align*}
+For each state, the algorithm stores the predecessor $q$ that produced the minimum. It chooses the cheapest state in the final row and follows these predecessors backward to recover all positions. This is equivalent to finding a minimum-cost path through a layered graph with one layer per cue.
+
+\textbf{Correctness.} Consider an optimal sequence ending at position $j$ for cue $i$. If its prefix ending at $q$ had a cheaper alternative ending at the same $q$, replacing the prefix would leave the final transition unchanged and lower the total cost. This contradicts optimality. The recurrence tests every predecessor, and the base case covers every possible starting position. Induction therefore establishes the minimum cost for each state.
+
+\subhead{3.3\quad Worked example}
+Consider three cues with two candidate rows. Suppose the bottom overlap scores are $(0,4,0)$ and the top scores are $(15,0,15)$. At $s=60$, each row change costs 12 points.
+
+Greedy placement chooses bottom, top, then bottom. It avoids all overlap but pays $12+12=24$ points. Staying at the bottom costs only $0+4+0=4$ points. Dynamic programming selects this stable sequence because the four-point improvement in the middle cue cannot justify two moves.
+
+\newpage
+\section{Complexity and experimental results}
+\subhead{4.1\quad Computational complexity}
+After frame analysis, fixed placement assigns one position per cue in $O(N)$ time. Greedy placement examines $K$ scores for each cue, giving $O(NK)$ time. Dynamic programming evaluates up to $K$ predecessors for each of $NK$ states, requiring $O(NK^2)$ time. The score and predecessor tables use $O(NK)$ space. Recovering the final path takes $O(N)$ time.
+
+With six positions, the dynamic program evaluates 36 transitions between successive cues. For the 16-cue Binary Search lesson, this gives $15\times36=540$ transitions. The placement computation therefore grows linearly with the number of cues when the set of positions stays fixed.
+
+\subhead{4.2\quad Experimental setup}
+We ran the three methods in Chromium on the same detected regions at 60\% stability. Binary Search lasts 64 seconds. Shortest Path and Insertion Sort each last 32 seconds. We recorded the mean overlap per cue, the number of position changes and the total cost. The timing column reports the mean duration of repeated solver calls in one run. It excludes video decoding, detection and rendering.
+
+\tabletitle{1}{Placement results on the three demonstration videos. Lower total cost is preferable.}
+\begin{center}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+\textbf{Lesson} & \textbf{Method} & \textbf{Overlap} & \textbf{Moves} & \textbf{Cost} & \textbf{Time (ms)}\\
+\midrule
+Binary Search & Fixed & 11.26\% & 0 & 180.23 & 0.0023\\
+16 cues & Greedy & 0.25\% & 6 & 56.81 & 0.0128\\
+& Dynamic programming & 0.36\% & 1 & \textbf{17.81} & 0.2857\\
+\midrule
+Shortest Path & Fixed & 28.68\% & 0 & 229.46 & 0.0019\\
+8 cues & Greedy & 0.00\% & 4 & \textbf{48.00} & 0.0079\\
+& Dynamic programming & 0.00\% & 4 & \textbf{48.00} & 0.0678\\
+\midrule
+Insertion Sort & Fixed & 23.67\% & 0 & 189.37 & 0.0028\\
+8 cues & Greedy & 0.00\% & 4 & \textbf{48.00} & 0.0048\\
+& Dynamic programming & 0.00\% & 4 & \textbf{48.00} & 0.0458\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\subhead{4.3\quad Interpretation}
+Binary Search shows the clearest difference between the two adaptive methods. Greedy placement achieved the lowest overlap, but most of its movement produced little benefit. Dynamic programming accepted an additional 0.11 percentage points of overlap and eliminated five of six moves. Total cost fell by approximately 69\%.
+
+In the other two lessons, avoiding the changing text required four moves under both methods. Greedy achieved the same total cost with less computation. The measured timings depend on the browser and hardware, so the experiment supports a comparison within this run rather than a prediction of processing time for longer videos.
+
+\newpage
+\section{Sensitivity analysis and validation}
+\subhead{5.1\quad Effect of the stability setting}
+We repeated the Binary Search experiment at eight stability settings while keeping the video, subtitle timings and detection mask unchanged. Table~2 reports the resulting movement and overlap for dynamic programming. We compare these two measures directly because changing the penalty also changes the definition of total cost.
+
+\tabletitle{2}{Effect of stability on the 16-cue Binary Search lesson.}
+\begin{center}
+\begin{tabular*}{0.88\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Stability (\%) & 0 & 5 & 10 & 20 & 40 & 60 & 80 & 100\\
+\midrule
+Moves & 6 & 2 & 1 & 1 & 1 & 1 & 0 & 0\\
+Mean overlap (\%) & 0.25 & 0.25 & 0.36 & 0.36 & 0.36 & 0.36 & 1.35 & 1.35\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+At 5\% stability, four moves disappeared while mean overlap stayed at 0.25\% to two decimal places. Every tested setting from 10\% through 60\% produced one move. At 80\% and 100\%, the caption stayed in one position throughout the lesson, increasing mean overlap to 1.35\%. A high stability setting can therefore prevent a useful move.
+
+\subhead{5.2\quad Correctness and application testing}
+We verified the dynamic program against exhaustive search on 24 small cases. Each case contained five cues and three positions, giving $3^5=243$ possible sequences. In all 24 cases, the dynamic program matched the minimum cost obtained by enumerating every sequence.
+
+Additional tests checked the effect of movement penalties, subtitle parsing, timestamp preservation and rejection of invalid or overlapping cues. Browser tests exercised the three demos, local file import, synchronized comparison and export. Chromium's subtitle reader also parsed the exported cue coordinates.
+
+\section{Limitations and conclusion}
+FrameWise uses contrast as a proxy for visual importance. A textured crowd may trigger more detections than a player's face, and faint lettering may go undetected. The algorithm does not identify faces, read text or infer which objects matter to the viewer. Its optimality guarantee applies to the defined cost function.
+
+The three educational videos show that planning across cues can reduce unnecessary movement with little additional overlap. Performance on other genres remains untested. A broader evaluation could measure how often captions cover manually labeled names in interviews, scoreboards in sports footage and headlines in news clips. A viewer study could then assess whether people can follow the dialogue and recall those details.
+\label{last}
+\end{document}

@@ -1,0 +1,12 @@
+node_modules
+dist
+
+Vercel-claim.md
+.vercel
+*.zip
+.env
+.env.*
+CodeClear*
+*.aux
+*.out
+*.log

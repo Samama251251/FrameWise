@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:04,000
+Let’s sort these five numbers by insertion.
+
+2
+00:00:04,000 --> 00:00:08,000
+Two belongs before eight, so shift eight right.
+
+3
+00:00:08,000 --> 00:00:12,000
+Five slides between two and eight.
+
+4
+00:00:12,000 --> 00:00:16,000
+Now the first three numbers are sorted.
+
+5
+00:00:16,000 --> 00:00:20,000
+One needs to move all the way left.
+
+6
+00:00:20,000 --> 00:00:24,000
+That takes three shifts in a row.
+
+7
+00:00:24,000 --> 00:00:28,000
+Finally, slide six just ahead of eight.
+
+8
+00:00:28,000 --> 00:00:32,000
+The list is sorted in ascending order.
+

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FrameWise · Subtitle Studio</title>
+    <meta name="description" content="FrameWise places subtitles around on-screen details. Compare dynamic programming with greedy and fixed placement, then export positioned WebVTT subtitles." />
+    <link rel="icon" href="/mark.svg" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <img src="/mark.svg" alt="" width="34" />FrameWise
+        </div>
+        <nav>
+          <button class="active" id="studio">
+            <i data-lucide="panels-top-left"></i>Studio</button
+          ><button id="lab"><i data-lucide="workflow"></i>Algorithm Lab</button>
+        </nav>
+        <div class="actions">
+          <button id="import" aria-label="Import files">
+            <i data-lucide="upload"></i>Import files</button
+          ><button class="primary" id="export" disabled>
+            <i data-lucide="download"></i>Export subtitles
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <div class="title">
+            <i data-lucide="film"></i>
+            <h1 id="name" hidden>Binary Search in Python</h1>
+            <select class="badge" id="sample" aria-label="Choose demo">
+              <option value="quick">Mars landing</option>
+              <option value="tutorial">Binary Search in Python</option>
+              <option value="route">Shortest Path</option>
+              <option value="sort">Insertion Sort</option>
+            </select>
+          </div>
+          <div class="meta">
+            <span id="resolution">540p</span><em></em><i data-lucide="clock"></i
+            ><span id="duration">00:24</span><em></em
+            ><i data-lucide="captions"></i><span id="count">6 subtitles</span>
+          </div>
+        </div>
+        <div class="statusline">
+          <div id="status" role="status">Analyzing video…</div>
+          <details id="files">
+            <summary>Demo files</summary>
+            <div>
+              <a id="downloadVideo">Video · WebM</a
+              ><a id="downloadAudio">Narration · MP3</a
+              ><a id="downloadSubs">Subtitles · SRT</a>
+            </div>
+          </details>
+        </div>
+      </div>
+      <section id="editor">
+        <div class="workspace">
+          <div id="player">
+            <div id="screens">
+              <div class="screen" id="original" hidden>
+                <canvas id="copy"></canvas>
+                <div class="caption"></div>
+                <small>Fixed</small>
+              </div>
+              <div class="screen" id="optimized">
+                <video poster="/poster.jpg" playsinline preload="auto"></video
+                ><canvas id="mask" width="64" height="36" hidden></canvas>
+                <div class="caption"></div>
+                <small hidden></small>
+              </div>
+            </div>
+            <div class="controls">
+              <input
+                type="range"
+                min="0"
+                step=".001"
+                value="0"
+                max="24"
+                id="seek"
+                aria-label="Video time"
+              />
+              <div class="row">
+                <div class="transport">
+                  <button id="skipBack" aria-label="Previous cue">
+                    <i data-lucide="skip-back"></i></button
+                  ><button id="play" aria-label="Play">
+                    <i data-lucide="play"></i></button
+                  ><button id="skipNext" aria-label="Next cue">
+                    <i data-lucide="skip-forward"></i>
+                  </button>
+                </div>
+                <button id="sound" aria-label="Mute">
+                  <i data-lucide="volume-2"></i></button
+                ><span id="clock">00:00</span><span class="muted">/</span
+                ><span id="length">00:24</span>
+                <button id="compare">
+                  <i data-lucide="columns-2"></i>Compare</button
+                ><button id="speed" title="Playback speed">1×</button
+                ><button id="full" aria-label="Fullscreen">
+                  <i data-lucide="maximize"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <aside class="card">
+            <h2>
+              <i data-lucide="sliders-horizontal"></i>Inspector<button
+                id="reset"
+                title="Reset settings"
+                aria-label="Reset settings"
+              >
+                <i data-lucide="rotate-ccw"></i>
+              </button>
+            </h2>
+            <div class="settings">
+              <h3 class="eyebrow">Placement algorithm</h3>
+              <div id="choices"></div>
+              <div class="stability">
+                <h3>
+                  <label for="stability">Subtitle stability</label
+                  ><output id="value">60%</output>
+                </h3>
+                <input
+                  type="range"
+                  id="stability"
+                  value="60"
+                  aria-label="Subtitle stability"
+                />
+                <div class="spread">
+                  <span>Responsive</span><span>Stable</span>
+                </div>
+              </div>
+              <label
+                class="toggle"
+                title="Highlight high-detail areas detected across the current subtitle"
+                ><i data-lucide="scan-line"></i>Highlight detected areas<input
+                  type="checkbox"
+                  id="areas"
+              /></label>
+              <div class="placement">
+                <div>
+                  <h3 class="eyebrow">Current position</h3>
+                  <div id="location"></div>
+                </div>
+                <div class="map">
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <section class="card timeline">
+          <h2>
+            <i data-lucide="captions"></i>Timeline
+            <span id="index"></span>
+            <div class="zoom">
+              <button id="minus" aria-label="Zoom out">
+                <i data-lucide="zoom-out"></i></button
+              ><span id="scale">100%</span
+              ><button id="plus" aria-label="Zoom in">
+                <i data-lucide="zoom-in"></i>
+              </button>
+            </div>
+          </h2>
+          <div class="tracks">
+            <div class="rail">
+              <span><i data-lucide="captions"></i>Subtitles</span
+              ><span><i data-lucide="film"></i>Video</span>
+            </div>
+            <div id="scroll">
+              <div id="track">
+                <div id="ruler"></div>
+                <div id="blocks"></div>
+                <div id="filmstrip"></div>
+                <div id="needle"></div>
+              </div>
+            </div>
+          </div>
+          <div class="cue">
+            <button id="prev" aria-label="Previous subtitle">
+              <i data-lucide="chevron-left"></i></button
+            ><button id="next" aria-label="Next subtitle">
+              <i data-lucide="chevron-right"></i></button
+            ><span id="cueTime"></span><strong id="cueText"></strong>
+          </div>
+        </section>
+      </section>
+      <section id="results" hidden>
+        <div class="card results">
+          <h2>
+            <i data-lucide="chart-no-axes-column"></i>Algorithm comparison
+          </h2>
+          <div class="table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Algorithm</th>
+                  <th>Avg. overlap</th>
+                  <th>Moves</th>
+                  <th>Total cost</th>
+                  <th>Placement time</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p>
+            Overlap estimates how much of each caption box covers detected
+            detail. Total cost adds all overlap percentages and movement
+            penalties at <b id="penalty"></b> stability. Time is the mean over
+            repeated runs, including scoring and excluding decoding and
+            detection.
+          </p>
+        </div>
+        <div class="card results">
+          <h2><i data-lucide="workflow"></i>Dynamic programming path</h2>
+          <div class="steps">
+            <button id="back"><i data-lucide="chevron-left"></i>Previous</button
+            ><span id="step"></span
+            ><button id="forward">
+              Next<i data-lucide="chevron-right"></i>
+            </button>
+          </div>
+          <div id="graph"></div>
+          <p id="reason"></p>
+          <details>
+            <summary>How the scores work</summary>
+            <p>
+              Each node shows the lowest cumulative cost of reaching that
+              position. At every subtitle, try each previous position, add its
+              cheapest cost to the movement penalty and current overlap, then
+              remember the cheapest predecessor. Trace back from the cheapest
+              final node to get the blue path.
+            </p>
+            <p>
+              Moving costs 0.12 × stability plus 0.08 × stability when changing
+              rows. Staying costs zero. Greedy minimizes each overlap
+              independently. Fixed uses bottom center. With N subtitles and K
+              positions, the dynamic program takes O(NK²) time and O(NK) space.
+              Greedy takes O(NK) time and fixed takes O(N) after detection.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <dialog>
+      <form>
+        <h2>
+          Import files<button id="close" type="button" aria-label="Close">
+            <i data-lucide="x"></i>
+          </button>
+        </h2>
+        <p>
+          Choose a video and matching subtitles. Both files stay on this device.
+        </p>
+        <label
+          >Video<input type="file" id="video" accept="video/*" required
+        /></label>
+        <label
+          >Subtitles (.srt or .vtt)<input
+            type="file"
+            id="subs"
+            accept=".srt,.vtt"
+            required
+        /></label>
+        <div role="alert" id="error"></div>
+        <progress hidden></progress>
+        <div class="spread">
+          <button type="button" id="demo">Load demo</button
+          ><button class="primary" id="go">Analyze video</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

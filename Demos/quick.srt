@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:04,000
+This is what landing on Mars looks like.
+
+2
+00:00:04,000 --> 00:00:08,000
+A parachute slows the spacecraft down.
+
+3
+00:00:08,000 --> 00:00:12,000
+The heat shield drops away.
+
+4
+00:00:12,000 --> 00:00:16,000
+Now the rover can see the terrain below.
+
+5
+00:00:16,000 --> 00:00:20,000
+Cables lower Perseverance through the dust.
+
+6
+00:00:20,000 --> 00:00:24,000
+Touchdown in Jezero Crater.
+

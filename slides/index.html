@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FrameWise | Design and Analysis of Algorithms</title>
+<meta name="description" content="Muhammad Samama Usman and Bilal Rana present FrameWise, a dynamic programming approach to subtitle placement.">
+<link rel="preload" href="montserrat.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="deck.css?v=2"></head>
+<body>
+<main id="stage" aria-label="FrameWise presentation">
+<section data-title="FrameWise" class="cover">
+<h1>FRAMEWISE</h1>
+<p>Content-aware dynamic subtitle placement<br>for videos</p>
+<span class="pill">Design and Analysis of Algorithms</span>
+<div class="authors">Muhammad Samama Usman &nbsp;·&nbsp; 454520 &emsp; Bilal Rana &nbsp;·&nbsp; 454035
+<small>SEECS, NUST &nbsp; | &nbsp; 16 December 2026</small></div>
+</section>
+<section data-title="The obstruction" class="obstruction" data-steps="1">
+<h2>What’s hidden?</h2>
+<p class="lead swaps"><span>Can you read the score and the route label?</span><span>Same captions, same frames. Now you can read both.</span></p>
+<div class="scenes">
+<div><div class="frame match">
+<svg viewBox="0 0 800 450" aria-label="Illustrative football replay with a score graphic">
+<defs><pattern id="grass" patternUnits="userSpaceOnUse" width="160" height="450"><rect width="160" height="450" fill="#146956"/><rect width="80" height="450" fill="#19745e"/></pattern></defs>
+<rect width="800" height="450" fill="url(#grass)"/>
+<g fill="none" stroke="#fff9" stroke-width="3"><path d="M715 0V450M715 70H508V370H715M715 154H640V286H715M715 174H750V266H715M508 154Q440 220 508 286"/><circle cx="570" cy="220" r="3"/><circle cx="-28" cy="220" r="94"/></g>
+<g stroke="#0a1f3a" stroke-width="4" fill="white"><circle cx="243" cy="102" r="15"/><circle cx="355" cy="269" r="15"/><circle cx="114" cy="199" r="15"/><circle cx="528" cy="168" r="15"/><circle cx="625" cy="315" r="15"/></g>
+<g stroke="#0a1f3a" stroke-width="4" fill="#ffb05f"><circle cx="330" cy="137" r="15"/><circle cx="400" cy="329" r="15"/><circle cx="577" cy="146" r="15"/><circle cx="564" cy="282" r="15"/><circle cx="260" cy="231" r="15"/></g>
+<circle cx="679" cy="231" r="16" stroke="#0a1f3a" stroke-width="4" fill="#a5efcf"/>
+<path d="M550 166Q622 148 700 193" stroke="white" fill="none" stroke-width="3" stroke-dasharray="9 9"/>
+<circle cx="709" cy="197" r="9" stroke="#142334" stroke-width="4" fill="white"/>
+</svg>
+<div class="score">CITY <b>2 – 1</b> UNITED</div><span>They’ve taken the lead!</span>
+</div><h3>Match score</h3></div>
+<div><div class="frame"><img src="route.png" alt="Shortest Path lesson with a route label at the bottom"><span>The direct route costs nine minutes.</span></div><h3>Route label</h3></div>
+</div>
+<button class="pill switch" onclick="toggleStep()">Move the captions ↑</button>
+</section>
+<section data-title="Three strategies" class="strategies">
+<h2>Why not always move?</h2><p class="lead">Follow the dark caption across three moments in the same video.</p>
+<div class="columns">
+<article><div class="mini fixed"></div><h3>Fixed</h3><p>Stays put, but covers part of the detail in the middle frame.</p></article>
+<article><div class="mini greedy"></div><h3>Greedy</h3><p>Jumps up and back to avoid a small overlap.</p></article>
+<article><div class="mini dp"></div><h3>Dynamic programming</h3><p>Accepts a small overlap to avoid two jumps.</p></article>
+</div><div class="legend"><i></i>Caption <i></i>Detected detail</div>
+</section>
+<section data-title="Frame analysis">
+<h2>Finding clear space</h2>
+<p class="lead">FrameWise tests six positions for each subtitle.</p>
+<div class="pair"><div><img src="detect.png" alt="FrameWise highlights detailed areas of the demo in green"><h3>Detect visual detail</h3><p>Green marks areas with strong edges.</p></div>
+<div><div class="zones"><span>Top left</span><span>Top center</span><span>Top right</span><span>Bottom left</span><span>Bottom center</span><span>Bottom right</span></div><h3>Estimate overlap</h3><p>Score how much of each caption box covers green areas.</p></div></div>
+</section>
+<section data-title="Worked example" data-steps="1" class="example">
+<h2>Is the move worth it?</h2>
+<p class="lead">Each row change costs 12 points at 60% stability.</p>
+<div class="exampleBody"><div class="network">
+<svg viewBox="0 0 1060 510" aria-label="Three layers with top scores 15, 0, 15 and bottom scores 0, 4, 0">
+<g class="label"><text x="255" y="46">Cue 1</text><text x="595" y="46">Cue 2</text><text x="935" y="46">Cue 3</text><text x="92" y="188">Top</text><text x="92" y="417">Bottom</text></g>
+<path d="M255 177H935M255 407H935M255 177L595 407L935 177M255 407L595 177L935 407" stroke="#cacadb" stroke-width="4" fill="none"/>
+<path class="trace g" d="M255 407L595 177L935 407"/><path class="trace d" d="M255 407H935"/>
+<g id="nodes"></g></svg>
+<p>Circle values show overlap cost.</p></div>
+<div class="sums"><div><h3>Greedy</h3><strong>24</strong><p>0 overlap + 2 moves × 12</p></div><div class="reveal"><h3>Dynamic programming</h3><strong>4</strong><p>4 overlap + 0 moves</p></div></div></div>
+<button class="pill switch" onclick="toggleStep()">Show the optimal path →</button>
+</section>
+<section data-title="The recurrence" class="math">
+<h2>Dynamic programming</h2>
+<p class="lead">Find the cheapest path to each position j at subtitle i.</p>
+<div class="formula"><span>D(i, j) = C(i, j) + min<sub>p</sub> [ D(i − 1, p) + M(p, j) ]</span></div>
+<div class="definitions"><div><b>C(i, j)</b><p>Current overlap</p></div><div><b>D(i − 1, p)</b><p>Best previous cost</p></div><div><b>M(p, j)</b><p>Cost of moving from p to j</p></div></div>
+<div class="footline"><b>Time O(NK²) &emsp; Space O(NK)</b><br>For each of N subtitles, check K previous positions for each of K current positions.</div>
+</section>
+<section data-title="Live demo" class="demo">
+<h2>FrameWise in action</h2>
+<div class="demoBody"><button onclick="openStudio()" aria-label="Launch interactive FrameWise studio"><img src="studio.png" alt="The FrameWise editor, caption timeline and placement controls"></button><div>
+<h3>Mars landing</h3>
+<ol><li>Press <b>Play</b>. Can you read the date?</li><li>At <b>00:04</b>, the caption moves down.</li><li>At <b>00:12</b>, it moves back up.</li></ol>
+<button class="pill" onclick="openStudio()">Launch demo ↗</button>
+<a href="https://framewise-studio.vercel.app/" target="_blank" rel="noopener">framewise-studio.vercel.app</a></div></div>
+</section>
+<section data-title="Measured results" class="results">
+<h2>Six moves to one</h2><p class="lead">Binary Search &nbsp;·&nbsp; 16 cues &nbsp;·&nbsp; 60% stability</p>
+<div class="table">
+<div class="tr th"><div>Method</div><div>Mean overlap</div><div>Moves</div><div>Total cost</div></div>
+<div class="tr"><b>Fixed</b><div>11.26%</div><div>0</div><div>180.23</div></div>
+<div class="tr"><b>Greedy</b><div>0.25%</div><div>6</div><div>56.81</div></div>
+<div class="tr winner"><b>Dynamic programming</b><div>0.36%</div><div>1</div><div>17.81</div></div>
+</div>
+<div class="finding"><strong>69%</strong><p>lower total cost than greedy, with just <b>0.11 percentage points</b> more overlap.</p></div>
+</section>
+<section data-title="Stability experiment" class="experiment">
+<h2>How stable is too stable?</h2>
+<p class="lead">Binary Search · Eight tested stability settings</p>
+<div class="experimentBody">
+<div><div class="bars" id="bars"></div><p>Caption moves by stability setting (%)</p></div>
+<div class="readout"><label for="slider">Stability <output id="pct">60%</output></label>
+<input type="range" min="0" max="7" value="5" id="slider" aria-label="Tested stability setting">
+<div><span>Caption moves</span><b id="moves">1</b></div>
+<div><span>Mean overlap</span><b id="overlap">0.36%</b></div></div></div>
+<div class="footline">At 80% stability the last move disappears, but overlap rises from 0.36% to 1.35%.</div>
+</section>
+<section data-title="Validation and limits" class="limits">
+<h2>What we verified</h2>
+<div class="evidence"><b>24/24</b><div><h3>Optimal cost</h3><p>DP matched exhaustive search in every test, with 243 paths per test.</p></div></div>
+<div class="evidence"><b>2/3</b><div><h3>Greedy tied DP</h3><p>Both methods achieved zero measured overlap with four moves in two lessons.</p></div></div>
+<div class="footline">We tested three educational videos. Strong edges can indicate texture as well as text.</div>
+</section>
+<section data-title="Questions" class="cover end">
+<h1>THANK YOU</h1><p>Questions?</p>
+<a class="pill" href="https://framewise-studio.vercel.app/" target="_blank" rel="noopener">Try FrameWise ↗</a>
+<img src="qr.svg" alt="QR code for the FrameWise application">
+<a href="https://framewise-studio.vercel.app/" target="_blank" rel="noopener">framewise-studio.vercel.app</a>
+<div class="authors">Muhammad Samama Usman &nbsp;·&nbsp; Bilal Rana</div>
+</section>
+<span id="number"></span>
+</main>
+<nav id="hud" aria-label="Slide controls"><span id="counter"></span><button title="Previous" aria-label="Previous" onclick="back()">‹</button><button title="Next" aria-label="Next" onclick="next()">›</button><button title="Overview (O)" aria-label="Overview" onclick="overview()">⊞</button><button title="Fullscreen (F)" aria-label="Fullscreen" onclick="full()">⛶</button><button title="Help" aria-label="Help" onclick="help()">?</button></nav>
+<div id="progress"></div><div id="grid" hidden></div>
+<dialog id="help"><h3>Presentation controls</h3><p>← / → &nbsp; Previous / next reveal</p><p>Space &nbsp; Advance</p><p>O &nbsp; Slide overview</p><p>F &nbsp; Fullscreen</p><p>B &nbsp; Blank screen</p><p>Home / End &nbsp; First / last slide</p><p>Esc &nbsp; Close overlay</p><p>Swipe or tap either side to navigate.</p><button onclick="this.parentNode.close()">Close</button></dialog>
+<div id="black" hidden></div>
+<div id="live" hidden><div><b>FrameWise</b><button onclick="closeStudio()">Return to slides ×</button></div><iframe title="Interactive FrameWise studio" allow="fullscreen"></iframe></div>
+<script src="deck.js?v=2"></script></body></html>

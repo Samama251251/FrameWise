@@ -1,0 +1,32 @@
+1
+00:00:00,000 --> 00:00:04,000
+Which path gets us from A to E fastest?
+
+2
+00:00:04,000 --> 00:00:08,000
+The direct route costs nine minutes.
+
+3
+00:00:08,000 --> 00:00:12,000
+Let’s try a stop at B instead.
+
+4
+00:00:12,000 --> 00:00:16,000
+From B, it takes two minutes to reach C.
+
+5
+00:00:16,000 --> 00:00:20,000
+That puts us at C in just five minutes.
+
+6
+00:00:20,000 --> 00:00:24,000
+One last hop brings us to E.
+
+7
+00:00:24,000 --> 00:00:28,000
+Seven minutes beats the direct route by two.
+
+8
+00:00:28,000 --> 00:00:32,000
+That’s how a longer path can be faster.
+
