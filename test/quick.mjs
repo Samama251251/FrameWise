@@ -9,11 +9,15 @@ try {
   const studio = process.env.SLIDES ? p.frameLocator("iframe") : p;
   if (process.env.SLIDES) await p.locator("#stage .demo .pill").click();
   await studio.locator("#status.done").waitFor();
-  const rowing = process.env.ROWING === "1";
-  if (rowing) {
-    await studio.locator("[data-demo=rowing]").click();
+  const rowing = process.env.ROWING !== "0";
+  assert.equal(
+    await studio.locator("[data-demo=rowing]").getAttribute("aria-pressed"),
+    "true",
+  );
+  assert.equal(await studio.locator("#count").textContent(), "8 subtitles");
+  if (!rowing) {
+    await studio.locator("[data-demo=quick]").click();
     await studio.locator("#status.done").waitFor();
-    assert.equal(await studio.locator("#count").textContent(), "8 subtitles");
   }
   const v = studio.locator("video");
   await v.evaluate(async (v) => {

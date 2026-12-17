@@ -4,7 +4,7 @@ Open **FrameWise.html** in a recent Chromium browser. It contains the app, fonts
 
 ## Presentation walkthrough
 
-1. Press Play on Mars landing. Compare is already on. Watch the right caption move down at 00:04 and up at 00:12. Enable **Highlight detected areas** to inspect the green detail mask. Disable it for normal playback.
+1. Press Play on Rowing race. The fixed caption covers “Double Sculls”. The right caption moves down at 00:03, back up at 00:06 and continues switching every three seconds. Enable **Highlight detected areas** to inspect the green detail mask. Disable it for normal playback.
 2. Choose **Binary Search in Python**, select **Compare** and seek to 00:44 using the lower filmstrip. The left side shows fixed captions and the right side shows the selected algorithm. Try greedy and dynamic programming.
 3. Set stability to zero, then 60%. Only dynamic programming uses the slider to decide where to place captions. The comparison scores all methods with the same penalty.
 4. Open **Algorithm Lab**. Step through the graph and inspect transition costs by hovering over the edges. Each column shows the six positions available for that cue. The highlighted path is reconstructed from the cheapest final state.

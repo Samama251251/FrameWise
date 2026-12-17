@@ -7,9 +7,9 @@ try {
   await p.goto(
     process.env.APP_URL || new URL("../FrameWise.html", import.meta.url).href,
   );
-  for (const key of ["quick", "rowing", "tutorial", "route", "sort"]) {
-    if (key === "rowing") await p.click("[data-demo=rowing]");
-    else if (key !== "quick") await p.selectOption("#sample", key);
+  for (const key of ["rowing", "quick", "tutorial", "route", "sort"]) {
+    if (key === "quick") await p.click("[data-demo=quick]");
+    else if (key !== "rowing") await p.selectOption("#sample", key);
     await p.waitForSelector("#status.done");
     await p.waitForFunction(
       () => document.querySelector("video").readyState >= 2,

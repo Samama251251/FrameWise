@@ -168,7 +168,7 @@ document.addEventListener("click", (event) => {
   if (!$("files").contains(event.target as Node))
     ($("files") as HTMLDetailsElement).open = false;
 });
-async function load(file?: File, subs?: File, key = "quick") {
+async function load(file?: File, subs?: File, key = "rowing") {
   job?.abort();
   const controller = (job = new AbortController());
   let url = file ? URL.createObjectURL(file) : asset(key, "webm");
@@ -610,4 +610,8 @@ $("forward").onclick = () => {
   lab();
 };
 const requested = new URLSearchParams(location.search).get("demo");
-load(undefined, undefined, requested === "rowing" ? "rowing" : "quick");
+load(
+  undefined,
+  undefined,
+  requested === "quick" || requested === "mars" ? "quick" : undefined,
+);
