@@ -1134,3 +1134,32 @@ dialog {
     max-width: 100%;
   }
 }
+
+.demos {
+  display: flex;
+  padding: 3px;
+  background: #191b1e;
+  border: 1px solid #33363b;
+  border-radius: 9px;
+  gap: 2px;
+}
+.demos button {
+  white-space: nowrap;
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #b6bac3;
+}
+.demos button:hover { background: #282b30; color: white; }
+.demos button[aria-pressed="true"] { background: #303b24; color: var(--blue); }
+#sample { font-size: 13px; max-width: 154px; }
+#sample:has(option:disabled:checked) { width: 76px; color: #b6bac3; }
+@media (max-width: 1060px) {
+  .meta { display: none; }
+}
+@media (max-width: 790px) {
+  .intro { flex-wrap: wrap; height: auto; padding: 9px 12px; gap: 6px; }
+  .intro .title { flex-wrap: wrap; }
+  .demos button { padding: 6px 8px; font-size: 12px; }
+  .statusline { margin-left: auto; }
+}

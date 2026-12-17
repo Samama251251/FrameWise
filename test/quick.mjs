@@ -9,6 +9,12 @@ try {
   const studio = process.env.SLIDES ? p.frameLocator("iframe") : p;
   if (process.env.SLIDES) await p.locator("#stage .demo .pill").click();
   await studio.locator("#status.done").waitFor();
+  const rowing = process.env.ROWING === "1";
+  if (rowing) {
+    await studio.locator("[data-demo=rowing]").click();
+    await studio.locator("#status.done").waitFor();
+    assert.equal(await studio.locator("#count").textContent(), "8 subtitles");
+  }
   const v = studio.locator("video");
   await v.evaluate(async (v) => {
     if (v.readyState < 2)
@@ -16,9 +22,11 @@ try {
         v.addEventListener("loadeddata", r, { once: true }),
       );
   });
-  assert.ok(Math.abs((await v.evaluate(v=>v.duration))-24)<0.1);
+  assert.ok(Math.abs((await v.evaluate((v) => v.duration)) - 24) < 0.1);
   const path = [];
-  for (const t of [0.2, 4.1, 8.1, 12.1, 16.1, 20.1]) {
+  for (const t of rowing
+    ? Array.from({ length: 8 }, (_, i) => 3 * i + 0.2)
+    : [0.2, 4.1, 8.1, 12.1, 16.1, 20.1]) {
     await v.evaluate(
       (v, t) =>
         new Promise((resolve) => {
@@ -34,7 +42,12 @@ try {
     await p.waitForTimeout(100);
     path.push(await studio.locator("#location").textContent());
     if (!process.env.SLIDES)
-      await p.screenshot({ path: "/tmp/fwdeck/demo" + Math.floor(t) + ".png" });
+      await p.screenshot({
+        path:
+          (rowing ? "/tmp/rowing/demo" : "/tmp/fwdeck/demo") +
+          Math.floor(t) +
+          ".png",
+      });
   }
   console.log(path);
   assert.equal(
@@ -43,8 +56,15 @@ try {
   );
   assert.deepEqual(
     path.map((p) => p.split(" ")[0]),
-    ["Top", "Bottom", "Bottom", "Top", "Top", "Top"],
+    rowing
+      ? ["Top", "Bottom", "Top", "Bottom", "Top", "Bottom", "Top", "Bottom"]
+      : ["Top", "Bottom", "Bottom", "Top", "Top", "Top"],
   );
+  if (rowing) {
+    await studio.locator("[data-demo=quick]").click();
+    await studio.locator("#status.done").waitFor();
+    assert.equal(await studio.locator("#count").textContent(), "6 subtitles");
+  }
 } finally {
   await browser.close();
 }

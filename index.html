@@ -31,10 +31,13 @@
       <div class="intro">
         <div>
           <div class="title">
-            <i data-lucide="film"></i>
+            <div class="demos" role="group" aria-label="Video demos">
+              <button data-demo="quick" aria-pressed="true">Mars landing</button>
+              <button data-demo="rowing" aria-pressed="false">Rowing race</button>
+            </div>
             <h1 id="name" hidden>Binary Search in Python</h1>
-            <select class="badge" id="sample" aria-label="Choose demo">
-              <option value="quick">Mars landing</option>
+            <select class="badge" id="sample" aria-label="Choose a lesson">
+              <option value="" disabled selected>Lessons</option>
               <option value="tutorial">Binary Search in Python</option>
               <option value="route">Shortest Path</option>
               <option value="sort">Insertion Sort</option>

@@ -155,7 +155,14 @@ const library: Record<string, string> = JSON.parse(
 );
 const asset = (key: string, ext: string) =>
   library[key + "." + ext] || "/" + key + "." + ext;
-let currentDemo = "quick";
+const demos = Array.from(
+  document.querySelectorAll<HTMLButtonElement>("[data-demo]"),
+);
+for (const button of demos) {
+  button.onclick = () => load(undefined, undefined, button.dataset.demo);
+}
+const analyses = new Map<string, Awaited<ReturnType<typeof analyze>>>();
+let currentDemo = "";
 picker.onchange = () => load(undefined, undefined, picker.value);
 document.addEventListener("click", (event) => {
   if (!$("files").contains(event.target as Node))
@@ -196,12 +203,15 @@ async function load(file?: File, subs?: File, key = "quick") {
     controller.signal.throwIfAborted();
     progress.max = list.length;
     progress.value = 0;
-    const result = await analyze(url, list, controller.signal, (n) => {
-      progress.value = n;
-      status.textContent = "Analyzing " + n + " / " + list.length;
-      $("go").textContent = "Analyzing " + n + " / " + list.length;
-    });
+    const result =
+      (!file && analyses.get(key)) ||
+      (await analyze(url, list, controller.signal, (n) => {
+        progress.value = n;
+        status.textContent = "Analyzing " + n + " / " + list.length;
+        $("go").textContent = "Analyzing " + n + " / " + list.length;
+      }));
     controller.signal.throwIfAborted();
+    if (!file) analyses.set(key, result);
     if (source.startsWith("blob:") && !Object.values(library).includes(source))
       URL.revokeObjectURL(source);
     source = url;
@@ -221,8 +231,13 @@ async function load(file?: File, subs?: File, key = "quick") {
       "--limit",
       Math.min(100, data.ratio * 64) + "%",
     );
-    currentDemo = key;
-    picker.value = key;
+    const featured = file
+      ? undefined
+      : demos.find((button) => button.dataset.demo === key);
+    for (const button of demos)
+      button.setAttribute("aria-pressed", String(button === featured));
+    currentDemo = featured || file ? "" : key;
+    picker.value = currentDemo;
     $("files").hidden = !!file;
     for (const [id, ext] of [
       ["Video", "webm"],
@@ -235,7 +250,7 @@ async function load(file?: File, subs?: File, key = "quick") {
     }
     $("name").textContent = file
       ? file.name.replace(/\.[^.]+$/, "")
-      : picker.selectedOptions[0].text;
+      : (featured?.textContent ?? picker.selectedOptions[0].text);
     $("sample").hidden = !!file;
     $("name").hidden = !file;
     $("resolution").textContent = data.height + "p";
@@ -243,7 +258,7 @@ async function load(file?: File, subs?: File, key = "quick") {
     $("length").textContent = $("duration").textContent = format(data.duration);
     input("seek").max = String(data.duration);
     showLab(false);
-    setCompare(!file && key === "quick");
+    setCompare(!!featured);
     timeline();
     settings();
     dialog.close();
@@ -594,4 +609,5 @@ $("forward").onclick = () => {
   step++;
   lab();
 };
-load();
+const requested = new URLSearchParams(location.search).get("demo");
+load(undefined, undefined, requested === "rowing" ? "rowing" : "quick");

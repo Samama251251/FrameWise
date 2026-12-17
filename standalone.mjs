@@ -22,7 +22,7 @@ const page = read("/index.html")
     "<body>",
     () => `<body><script>
  const library={};
- for(const [name,data] of Object.entries(${JSON.stringify(Object.fromEntries(["quick", "tutorial", "route", "sort"].flatMap((key) => ["webm", "srt", "mp3"].map((ext) => [key + "." + ext, readFileSync("dist/" + key + "." + ext).toString("base64")]))))})){
+ for(const [name,data] of Object.entries(${JSON.stringify(Object.fromEntries(["quick", "rowing", "tutorial", "route", "sort"].flatMap((key) => ["webm", "srt", "mp3"].map((ext) => [key + "." + ext, readFileSync("dist/" + key + "." + ext).toString("base64")]))))})){
  const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
  library[name]=URL.createObjectURL(new Blob([bytes],{type:{"webm":"video/webm","mp3":"audio/mpeg","srt":"text/plain"}[name.split('.')[1]]}));
  }

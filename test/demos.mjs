@@ -7,13 +7,14 @@ try {
   await p.goto(
     process.env.APP_URL || new URL("../FrameWise.html", import.meta.url).href,
   );
-  for (const key of ["quick", "tutorial", "route", "sort"]) {
-    if (key != "quick") await p.selectOption("#sample", key);
+  for (const key of ["quick", "rowing", "tutorial", "route", "sort"]) {
+    if (key === "rowing") await p.click("[data-demo=rowing]");
+    else if (key !== "quick") await p.selectOption("#sample", key);
     await p.waitForSelector("#status.done");
     await p.waitForFunction(
       () => document.querySelector("video").readyState >= 2,
     );
-    if (key !== "quick") await p.click("#compare");
+    if (!["quick", "rowing"].includes(key)) await p.click("#compare");
     await p.evaluate(() => (document.querySelector("video").currentTime = 5));
     await p.waitForFunction(
       () =>

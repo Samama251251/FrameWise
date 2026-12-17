@@ -15,3 +15,5 @@ Allow five to seven minutes. For offline use, extract the ZIP and open slides/in
 11. **Questions.** Invite the audience to scan the QR code for the public app.
 
 Footage from [NASA/JPL-Caltech’s Perseverance landing video](https://science.nasa.gov/resource/perseverance-rovers-descent-and-touchdown-on-mars-onboard-camera-views/). We cropped and edited six shots, added the titles and recorded a synthetic narration. The opening shot previews the descent. The parachute shot plays at 30% speed as in the source.
+
+**Optional second demo.** Select Rowing race above the player and press Play. Ask which event is being raced. The fixed caption covers “Double Sculls” while the optimized caption leaves it visible. Watch the right caption change sides every three seconds to keep the race graphics readable. Select Mars landing to switch back.
